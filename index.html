@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dreamixland | Сервер Истинной Анархии</title>
+    <style>
+        /* ==========================================
+           ГЛОБАЛЬНЫЙ СБРОС И ПЕРЕМЕННЫЕ
+           ========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #020305;
+            color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        :root {
+            --color-bg-card: rgba(8, 10, 15, 0.7);
+            --color-accent-purple: #a855f7;
+            --color-accent-gold: #eab308;
+            --color-accent-cyan: #00ffcc;
+            --color-glow-purple: rgba(168, 85, 247, 0.4);
+            --color-text-muted: #9ca3af;
+            --color-danger: #ef4444;
+            --color-success: #22c55e;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020305;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--color-accent-purple), var(--color-accent-cyan));
+            border-radius: 4px;
+        }
+
+        /* ОПТИМИЗИРОВАННЫЙ КАНВАС */
+        #spaceCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ==========================================
+           ХЕДЕР САЙТА
+           ========================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 50px;
+            z-index: 1000;
+            background: rgba(2, 3, 5, 0.75);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-zone {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid var(--color-accent-purple);
+            box-shadow: 0 0 10px var(--color-glow-purple);
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-text span {
+            background: linear-gradient(to right, var(--color-accent-purple), var(--color-accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            position: relative;
+            padding: 6px 0;
+        }
+
+        nav a:hover, nav a.active {
+            color: #ffffff;
+            text-shadow: 0 0 10px var(--color-glow-purple);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--color-accent-cyan);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--color-accent-purple), #7c3aed);
+            color: #ffffff;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 800;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 11px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--color-accent-cyan);
+            background: linear-gradient(135deg, #7c3aed, var(--color-accent-cyan));
+            color: #020305;
+        }
+
+        /* ==========================================
+           СЕКЦИИ И ИНТЕРФЕЙС
+           ========================================== */
+        .page-section {
+            display: none;
+            padding: 140px 20px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page-section.active-section {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-header h1 {
+            font-size: 46px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .section-header h1 span {
+            color: var(--color-accent-purple);
+            text-shadow: 0 0 20px var(--color-glow-purple);
+        }
+
+        .section-header p {
+            font-size: 16px;
+            color: var(--color-text-muted);
+        }
+
+        /* ГЛАВНАЯ СТРАНИЦА */
+        .hero-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 60vh;
+        }
+
+        .main-avatar-wrapper {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .main-avatar-img {
+            width: 160px;
+            height: 160px;
+            border-radius: 24px;
+            border: 3px solid var(--color-accent-purple);
+            box-shadow: 0 0 30px var(--color-glow-purple);
+            object-fit: cover;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main-avatar-wrapper:hover .main-avatar-img {
+            border-color: var(--color-accent-cyan);
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.5);
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .status-badge {
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            padding: 10px 24px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-danger);
+            border-radius: 50%;
+            animation: pulseRed 1.2s infinite alternate;
+        }
+
+        @keyframes pulseRed {
+            from { transform: scale(0.8); opacity: 0.5; }
+            to { transform: scale(1.3); opacity: 1; box-shadow: 0 0 10px var(--color-danger); }
+        }
+
+        .hero-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        /* ФОРМЫ */
+        .anarchy-card-form {
+            background: var(--color-bg-card);
+            border: 1px solid rgba(168, 85, 247, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 580px;
+            margin: 0 auto;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .anarchy-card-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-accent-purple), var(--color-accent-cyan));
+            border-radius: 20px 20px 0 0;
+        }
+
+        .form-row {
+            margin-bottom: 20px;
+        }
+
+        .form-title-label {
+            display: block;
+            font-size: 11px;
+            color: var(--color-text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .form-custom-input {
+            width: 100%;
+            background: rgba(2, 3, 5, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            padding: 14px;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-custom-input:focus {
+            border-color: var(--color-accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.1);
+        }
+
+        /* ОПТИМИЗИРОВАННАЯ КАПЧА */
+        .captcha-container {
+            background: rgba(2, 3, 5, 0.5);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .captcha-hint {
+            font-size: 11px;
+            color: var(--color-accent-gold);
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .captcha-grid-matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 260px;
+            margin: 0 auto;
+        }
+
+        .minecraft-cube {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .minecraft-cube:hover {
+            transform: scale(1.08);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .block-dirt-style {
+            background: linear-gradient(to bottom, #4d8c3a 35%, #664638 35%);
+        }
+
+        .block-diamond-style {
+            background: #121824;
+        }
+        .block-diamond-style::before {
+            content: '';
+            position: absolute;
+            top: 35%;
+            left: 35%;
+            width: 30%;
+            height: 30%;
+            background: #00ffcc;
+            box-shadow: 6px 6px 0 #00ffcc, -5px 8px 0 #00ffcc, 8px -3px 0 #00ffcc;
+        }
+
+        .minecraft-cube.success-hit {
+            border-color: var(--color-success) !important;
+            box-shadow: 0 0 15px var(--color-success);
+        }
+
+        .minecraft-cube.fail-hit {
+            border-color: var(--color-danger) !important;
+            box-shadow: 0 0 15px var(--color-danger);
+        }
+
+        /* ЗАКОНЫ */
+        .anarchy-rules-box {
+            background: var(--color-bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .anarchy-rule-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 20px 0;
+        }
+
+        .anarchy-rule-row:last-child {
+            border-bottom: none;
+        }
+
+        .rule-code-tag {
+            display: inline-block;
+            color: #000;
+            background: var(--color-accent-gold);
+            font-weight: 900;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .rule-code-tag.danger-tag {
+            background: var(--color-danger);
+            color: #fff;
+        }
+
+        .rule-main-header {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .rule-desc-details {
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+
+        footer {
+            background: #010203;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(168, 85, 247, 0.05);
+            margin-top: 100px;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ВЫСОКОПРОИЗВОДИТЕЛЬНЫЙ 3D КОСМОС -->
+    <canvas id="spaceCanvas"></canvas>
+
+    <!-- НАВИГАЦИЯ -->
+    <header>
+        <a href="#" class="brand-zone" onclick="navigate('main')">
+            <img src="dreamix.jpg" alt="Dreamixland" class="header-avatar">
+            <div class="logo-text">Dreamix<span>land</span></div>
+        </a>
+        <nav>
+            <a href="#" id="menu-main" class="active" onclick="navigate('main')">Главная</a>
+            <a href="#" id="menu-rules" onclick="navigate('rules')">Законы Хаоса</a>
+            <a href="#" id="menu-join" onclick="navigate('join')">Вход в Игру</a>
+            <a href="#" id="menu-staff" onclick="navigate('staff')">Набор в Команду</a>
+        </nav>
+        <button class="action-btn" onclick="navigate('join')">В бой!</button>
+    </header>
+
+    <!-- ГЛАВНАЯ -->
+    <main id="tab-main" class="page-section active-section">
+        <div class="hero-layout">
+            <div class="main-avatar-wrapper">
+                <img src="dreamix.jpg" alt="Dreamixland" class="main-avatar-img">
+            </div>
+            <div class="status-badge">
+                <div class="status-pulse"></div>
+                <span>Режим: <b>Анархия, Гриф и Грабежи</b></span>
+            </div>
+            <h1 class="section-header" style="margin-bottom:10px;">Добро пожаловать на <span>Dreamixland</span></h1>
+            <p style="color: var(--color-text-muted); font-size: 18px; max-width: 700px; margin-bottom: 10px;">
+                Здесь выживают сильнейшие. Строй скрытые базы, взрывай врагов, грабь игроков. Никакого доната и поблажек!
+            </p>
+            <div class="hero-controls">
+                <button class="action-btn" style="padding: 14px 40px;" onclick="navigate('join')">Присоединиться</button>
+                <button class="action-btn" style="padding: 14px 40px; background: transparent; border: 2px solid var(--color-accent-purple); color: #fff;" onclick="navigate('rules')">Изучить законы</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ВХОД -->
+    <section id="tab-join" class="page-section">
+        <div class="section-header">
+            <h1>Создай <span>Профиль</span></h1>
+            <p>Зарегистрируй аккаунт, чтобы начать свой легендарный путь уничтожения</p>
+        </div>
+        <div class="anarchy-card-form">
+            <form id="formRegister" onsubmit="handleAuthSubmit(event)">
+                <div class="form-row">
+                    <label class="form-title-label">Твой ник</label>
+                    <input type="text" id="reg-nick" class="form-custom-input" placeholder="Введите игровой ник" required>
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Электронная почта</label>
+                    <input type="email" id="reg-email" class="form-custom-input" placeholder="anarchy@dreamixland.com" required>
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Секретный пароль</label>
+                    <input type="password" id="reg-pass" class="form-custom-input" placeholder="••••••••" required>
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Повтори секретный пароль</label>
+                    <input type="password" id="reg-pass-confirm" class="form-custom-input" placeholder="••••••••" required>
+                </div>
+                
+                <div class="captcha-container">
+                    <p class="captcha-hint">🛑 КАПЧА: Кликни на все 3 блока алмазной руды (Осталось: <span id="count-join">3</span>)</p>
+                    <div class="captcha-grid-matrix" id="captcha-join-box"></div>
+                    <input type="hidden" id="captcha-join-valid" value="false">
+                </div>
+
+                <button type="submit" class="action-btn" style="width:100%; padding:16px;">Ворваться на сервер</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- АНКЕТЫ -->
+    <section id="tab-staff" class="page-section">
+        <div class="section-header">
+            <h1>Набор в <span>Команду</span></h1>
+            <p>Стань частью правосудия проекта и следи за главными законами сервера</p>
+        </div>
+        <div class="anarchy-card-form">
+            <form id="formStaff" onsubmit="handleStaffSubmit(event)">
+                <div class="form-row">
+                    <label class="form-title-label">Твой ник</label>
+                    <input type="text" class="form-custom-input" required placeholder="GriefMaster">
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Сколько полных лет</label>
+                    <input type="number" class="form-custom-input" required min="10" max="99" placeholder="14">
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Опыт администрирования</label>
+                    <input type="text" class="form-custom-input" required placeholder="На каких серверах был...">
+                </div>
+                <div class="form-row">
+                    <label class="form-title-label">Ссылка на соцсети для связи</label>
+                    <input type="url" class="form-custom-input" required placeholder="https://t.me/...">
+                </div>
+
+                <div class="captcha-container">
+                    <p class="captcha-hint">🛑 КАПЧА: Кликни на все 3 блока алмазной руды (Осталось: <span id="count-staff">3</span>)</p>
+                    <div class="captcha-grid-matrix" id="captcha-staff-box"></div>
+                    <input type="hidden" id="captcha-staff-valid" value="false">
+                </div>
+
+                <button type="submit" class="action-btn" style="width:100%; padding:16px;">Отправить заявку</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ЗАКОНЫ -->
+    <section id="tab-rules" class="page-section">
+        <div class="section-header">
+            <h1>Законы <span>Хаоса</span></h1>
+            <p>Знай свои возможности и права на территории бесконечной войны</p>
+        </div>
+        <div class="anarchy-rules-box">
+            <div class="anarchy-rule-row">
+                <div class="rule-code-tag">РАЗРЕШЕНО</div>
+                <div class="rule-main-header">Гриферство и Тотальный Разгром</div>
+                <div class="rule-desc-details">Воровство ресурсов, взрывы построек, кража лута и обман игроков при обменах полностью разрешены. Твой приват — твоя забота.</div>
+            </div>
+            <div class="anarchy-rule-row">
+                <div class="rule-code-tag">РАЗРЕШЕНО</div>
+                <div class="rule-main-header">Разборки и Оскорбления в чате</div>
+                <div class="rule-desc-details">Унижать врагов в глобальном чате после успешного рейда или PvP-убийства разрешено. Словесные перепалки между игроками не модерируются.</div>
+            </div>
+            <div class="anarchy-rule-row">
+                <div class="rule-code-tag danger-tag">ЖЕСТКИЙ ЗАПРЕТ</div>
+                <div class="rule-main-header">Неприкосновенность Высшего Персонала</div>
+                <div class="rule-desc-details">Оскорбления, троллинг, клевета или угрозы в сторону Администрации или Создателя сервера караются мгновенным баном. Команда держит сервер, вы устраиваете хаос.</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 <span>Dreamixland</span> Project. Разрушай, властвуй, грабь.</p>
+    </footer>
+
+    <script>
+        // --- МЯГКОЕ ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ ---
+        function navigate(tabName) {
+            const tabs = ['main', 'join', 'staff', 'rules'];
+            tabs.forEach(name => {
+                const sec = document.getElementById('tab-' + name);
+                const btn = document.getElementById('menu-' + name);
+                if (sec) sec.classList.remove('active-section');
+                if (btn) btn.classList.remove('active');
+            });
+
+            setTimeout(() => {
+                const currentSec = document.getElementById('tab-' + tabName);
+                const currentBtn = document.getElementById('menu-' + tabName);
+                if (currentSec) currentSec.classList.add('active-section');
+                if (currentBtn) currentBtn.classList.add('active');
+            }, 20);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabName === 'join') generateHardcoreCaptcha('captcha-join-box', 'captcha-join-valid', 'count-join');
+            if (tabName === 'staff') generateHardcoreCaptcha('captcha-staff-box', 'captcha-staff-valid', 'count-staff');
+        }
+
+        // --- ЛОГИКА РАБОТЫ КАПЧИ ---
+        function generateHardcoreCaptcha(boxId, hiddenInputId, textCountId) {
+            const box = document.getElementById(boxId);
+            const status = document.getElementById(hiddenInputId);
+            const counterText = document.getElementById(textCountId);
+            if (!box) return;
+
+            box.innerHTML = '';
+            status.value = 'false';
+            let clickedDiamonds = 0;
+            counterText.innerText = '3';
+
+            let cellArray = [];
+            for (let i = 0; i < 13; i++) cellArray.push('dirt');
+            for (let i = 0; i < 3; i++) cellArray.push('diamond');
+            cellArray.sort(() => Math.random() - 0.5);
+
+            cellArray.forEach(type => {
+                const cell = document.createElement('div');
+                cell.className = 'minecraft-cube block-' + type + '-style';
+                
+                cell.addEventListener('click', function() {
+                    if (cell.classList.contains('success-hit') || cell.classList.contains('fail-hit')) return;
+
+                    if (type === 'diamond') {
+                        cell.classList.add('success-hit');
+                        clickedDiamonds++;
+                        counterText.innerText = (3 - clickedDiamonds).toString();
+
+                        if (clickedDiamonds === 3) {
+                            status.value = 'true';
+                            counterText.innerText = 'ГОТОВО!';
+                        }
+                    } else {
+                        cell.classList.add('fail-hit');
+                        setTimeout(() => {
+                            alert('Мимо! Капча сброшена. Будь внимательнее, ищи алмазы!');
+                            generateHardcoreCaptcha(boxId, hiddenInputId, textCountId);
+                        }, 200);
+                    }
+                });
+                box.appendChild(cell);
+            });
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            if (document.getElementById('reg-pass').value !== document.getElementById('reg-pass-confirm').value) {
+                alert('Ошибка! Введённые пароли не совпадают.');
+                return;
+            }
+            if (document.getElementById('captcha-join-valid').value === 'true') {
+                alert('Успешно! Твой профиль создан.');
+                document.getElementById('formRegister').reset();
+            } else { alert('Пройди капчу до конца!'); }
+        }
+
+        function handleStaffSubmit(event) {
+            event.preventDefault();
+            if (document.getElementById('captcha-staff-valid').value === 'true') {
+                alert('Заявка отправлена Создателю!');
+                document.getElementById('formStaff').reset();
+            } else { alert('Ошибка капчи!'); }
+        }
+
+        // =========================================================================
+        // УЛЬТРА-ОПТИМИЗИРОВАННЫЙ И ПЛАВНЫЙ 3D КОСМИЧЕСКИЙ ДВИЖОК
+        // =========================================================================
+        const canvas = document.getElementById('spaceCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        });
+
+        // 1. Оптимальный массив 3D Звёзд
+        class Star {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = (Math.random() - 0.5) * w * 2.5;
+                this.y = (Math.random() - 0.5) * h * 2.5;
+                this.z = Math.random() * 800 + 200;
+                this.speed = Math.random() * 1.5 + 0.5;
+            }
+            update() {
+                this.z -= this.speed;
+                if (this.z <= 0) this.reset();
+            }
+            draw() {
+                let scale = 350 / (350 + this.z);
+                let x2d = this.x * scale + w / 2;
+                let y2d = this.y * scale + h / 2;
+                let alpha = (1 - this.z / 1000);
+
+                if (x2d > 0 && x2d < w && y2d > 0 && y2d < h) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.fillRect(x2d, y2d, scale * 2.5, scale * 2.5); // Быстрый рендер квадратами вместо кругов
+                }
+            }
+        }
+
+        const stars = Array.from({length: 90}, () => new Star());
+
+        // 2. Частицы Аккреционного диска чёрной дыры
+        class DiskParticle {
+            constructor(radius) {
+                this.r = radius;
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = (0.02 + (1 / radius) * 5) * 0.7; // Чем ближе к сингулярности, тем быстрее вращение
+                this.size = Math.random() * 1.5 + 1;
+            }
+            update() {
+                this.angle += this.speed;
+            }
+            draw(cx, cy) {
+                // Имитация наклона 3D плоскости диска за счёт сжатия по Y
+                let px = cx + Math.cos(this.angle) * this.r;
+                let py = cy + Math.sin(this.angle) * (this.r * 0.35); // 3D Наклон
+                
+                let alpha = Math.min(1, (this.r / 30));
+                ctx.fillStyle = this.r < 70 ? `rgba(0, 255, 204, ${alpha})` : `rgba(168, 85, 247, ${alpha * 0.6})`;
+                ctx.fillRect(px, py, this.size, this.size);
+            }
+        }
+
+        const diskParticles = [];
+        for(let i=0; i<300; i++) {
+            diskParticles.push(new DiskParticle(Math.random() * 160 + 35));
+        }
+
+        // Настройки орбиты планеты Земля
+        let earthAngle = 0;
+        let mapOffset = 0; // Смещение карты для плавного 3D вращения Земли вокруг оси
+
+        function renderSpaceFrame() {
+            // Очистка экрана без шлейфов для максимальной производительности (60 FPS)
+            ctx.fillStyle = '#020305';
+            ctx.fillRect(0, 0, w, h);
+
+            let cx = w / 2;
+            let cy = h / 2;
+
+            // Обновляем и рисуем звёзды
+            stars.forEach(s => { s.update(); s.draw(); });
+
+            // Рассчитываем 3D координаты Земли на орбите вокруг Чёрной дыры
+            earthAngle += 0.005;
+            let orbitRadiusX = Math.min(w * 0.25, 280);
+            let orbitRadiusY = Math.min(h * 0.12, 90);
+            let earthX = cx + Math.cos(earthAngle) * orbitRadiusX;
+            let earthY = cy + Math.sin(earthAngle) * orbitRadiusY;
+
+            // Сортировка слоёв (Z-index): определяем, планета находится сзади или спереди Чёрной дыры
+            let isEarthBehind = Math.sin(earthAngle) < 0;
+
+            // ЕСЛИ ЗЕМЛЯ СЗАДИ — РИСУЕМ СНАЧАЛА ЕЁ
+            if (isEarthBehind) draw3DEarth(earthX, earthY, earthAngle);
+
+            // РЕНДЕР 3D ЧЁРНОЙ ДЫРЫ
+            // Глубокое фоновое фиолетовое свечение
+            let glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 140);
+            glow.addColorStop(0, 'rgba(139, 92, 246, 0.4)');
+            glow.addColorStop(0.4, 'rgba(168, 85, 247, 0.15)');
+            glow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(cx, cy, 140, 0, Math.PI*2); ctx.fill();
+
+            // Обновление и рендер закручивающегося вихревого диска
+            diskParticles.forEach(p => { p.update(); p.draw(cx, cy); });
+
+            // Абсолютно чёрная сингулярность (Центр дыры)
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ЕСЛИ ЗЕМЛЯ СПЕРЕДИ — РИСУЕМ ЕЁ ПОВЕРХ ЧЁРНОЙ ДЫРЫ
+            if (!isEarthBehind) draw3DEarth(earthX, earthY, earthAngle);
+
+            requestAnimationFrame(renderSpaceFrame);
+        }
+
+        // ФУНКЦИЯ ГЕНЕРАЦИИ И ВРАЩЕНИЯ НАСТОЯЩЕЙ ТРЁХМЕРНОЙ ПЛАНЕТЫ
+        function draw3DEarth(ex, ey, angle) {
+            // Масштабирование размера Земли в зависимости от удаления (Эффект 3D перспективы)
+            let zDepth = Math.sin(angle); // от -1 до 1
+            let size = 15 + (zDepth * 5); // Планета становится больше, когда подлетает ближе к экрану
+
+            // 1. Свечение атмосферы вокруг Земли
+            let atm = ctx.createRadialGradient(ex, ey, size * 0.7, ex, ey, size * 1.4);
+            atm.addColorStop(0, 'rgba(56, 189, 248, 0.6)');
+            atm.addColorStop(0.4, 'rgba(14, 165, 233, 0.2)');
+            atm.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = atm;
+            ctx.beginPath(); ctx.arc(ex, ey, size * 1.4, 0, Math.PI*2); ctx.fill();
+
+            // 2. Синий Океан (Основа планеты)
+            ctx.fillStyle = '#0f3c73';
+            ctx.beginPath(); ctx.arc(ex, ey, size, 0, Math.PI*2); ctx.fill();
+
+            // 3. Генерация математического 3D-вращения материков по поверхности сферы
+            mapOffset += 0.18; // Скорость вращения планеты вокруг своей оси
+            ctx.save();
+            // Маскируем материки формой круга, чтобы они не вылезали за края Земли
+            ctx.beginPath(); ctx.arc(ex, ey, size, 0, Math.PI*2); ctx.clip();
+
+            ctx.fillStyle = '#319e5b'; // Зеленый цвет суши
+            // Просчитываем 4 условных проплывающих материка для имитации бесконечного глобуса
+            for (let i = -1; i < 3; i++) {
+                let landX = ex + ((mapOffset + i * (size * 2.2)) % (size * 4.4)) - (size * 2.2);
+                
+                ctx.beginPath();
+                // Рисуем абстрактную плавную форму материка с помощью кривых Безье
+                ctx.moveTo(landX, ey - size * 0.5);
+                ctx.bezierCurveTo(landX + size * 0.4, ey - size * 0.7, landX + size * 0.5, ey + size * 0.6, landX, ey + size * 0.7);
+                ctx.bezierCurveTo(landX - size * 0.5, ey + size * 0.4, landX - size * 0.3, ey - size * 0.2, landX, ey - size * 0.5);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 4. Наложение тени (Объёмное 3D освещение со стороны космоса, противоположной чёрной дыре)
+            let shadowGrad = ctx.createRadialGradient(ex - size*0.3, ey - size*0.3, size * 0.2, ex, ey, size);
+            shadowGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            shadowGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.2)');
+            shadowGrad.addColorStop(1, 'rgba(0, 4, 15, 0.85)'); // Ночная неосвещенная сторона
+            ctx.fillStyle = shadowGrad;
+            ctx.beginPath(); ctx.arc(ex, ey, size * 1.05, 0, Math.PI*2); ctx.fill();
+        }
+
+        // Мягкий старт анимации
+        renderSpaceFrame();
+        generateHardcoreCaptcha('captcha-join-box', 'captcha-join-valid', 'count-join');
+    </script>
+</body>
+</html>
